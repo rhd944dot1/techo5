@@ -16,7 +16,7 @@ import (
 // O26..O29, the first four channels of the UL9 memory interface: mt-snd-card's capture device 9,
 // "UL9 Capture" (listed on the unit, 2026-11-21). Fire OS hands eTDM1 to the DSP instead (Amazon's
 // voice_dsp_card and its closed dsp_lifecycle make a card of their own, sndvoicedspcard), which a slot-B
-// boot does not load; the DSP shares UL9 there.
+// boot does not load; the DSP shares UL9 there. dsp_cannoli.go is the capture through it, for who turns it on.
 //
 // So the capture is athena's paired one (athena.go) on card 0, device 9: the microphones decimated to
 // 16 kHz by athena's filters, with the playback in the same stream (cannoliRefControls). The
@@ -201,5 +201,10 @@ const vendorBeamformerSkipped = false
 // resetsOnMute is false until the mute latch has been tried with the capture open.
 func resetsOnMute() bool { return false }
 
-// openDevice is the paired capture on the speaker's card.
-func openDevice() (capture, error) { return openAthena() }
+// openDevice is the paired capture on the speaker's card, or the DSP's stream where it is used.
+func openDevice() (capture, error) {
+	if dsp.started() {
+		return openDSP()
+	}
+	return openAthena()
+}

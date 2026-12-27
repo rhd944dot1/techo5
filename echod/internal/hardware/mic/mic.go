@@ -231,6 +231,11 @@ func (s *Source) Start(ctx context.Context) error {
 	// phase; this is only about the frames captured before it gets there. See privacy.Seed.
 	privacy.Seed(config.Get().Microphone.Muted)
 
+	// The daemon's own capture only: a tool that opens the microphones takes them as it finds them.
+	if s == shared {
+		prepareDSP()
+	}
+
 	err := s.open()
 	if err == nil || !errors.Is(err, alsa.ErrBusy) {
 		return err
@@ -286,6 +291,10 @@ type capture interface {
 	Read(buf []byte) (int, error)
 	Close() error
 }
+
+// finisher is a capture whose hardware has already canceled the echo and combined the microphones.
+// Finished is that channel for the frames last read, or nil while the daemon's own mix is wanted.
+type finisher interface{ Finished() []int16 }
 
 func (s *Source) open() error {
 	pcm, err := s.openProvider()
@@ -619,6 +628,18 @@ func (s *Source) broadcastSelected(raw []byte, cut bool, external *aspResponse) 
 
 	s.findFacing(raw, mics)
 
+	// A capture that comes with a finished channel of its own (finisher): that is what is listened to from
+	// here on. Everything above still measured the microphones and this package's own canceller.
+	finished := false
+	if f, ok := s.device().(finisher); ok {
+		if done := f.Finished(); len(done) == len(frame) {
+			finished = true
+			if !cut {
+				copy(frame, done)
+			}
+		}
+	}
+
 	// After the echo canceller, so the estimator is not asked to learn the speaker as part of the
 	// room, and before leveling, so the gain is not put back on a floor that has just been removed.
 	var exact []float32
@@ -687,7 +708,7 @@ func (s *Source) broadcastSelected(raw []byte, cut bool, external *aspResponse) 
 
 	if s.command != nil {
 		_, beam := s.mixer.(*steered)
-		own := beam && len(frame) > 0 && len(stock) > 0 && &frame[0] == &stock[0]
+		own := beam && !finished && len(frame) > 0 && len(stock) > 0 && &frame[0] == &stock[0]
 		s.publishCommand(raw, mics, cut, frame, own)
 	}
 

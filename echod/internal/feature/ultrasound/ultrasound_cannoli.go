@@ -145,7 +145,12 @@ func (f *Feature) poke() {
 func (f *Feature) Run(ctx context.Context) error {
 	for {
 		if config.Get().Presence.On {
-			f.watch(ctx)
+			if mic.UsingDSP() {
+				// The DSP hands on 16 kHz: there is nothing to hear the tone with, so none is played.
+				slog.Warn("ultrasound: presence detection does not work while the microphones come from the DSP")
+			} else {
+				f.watch(ctx)
+			}
 		}
 		select {
 		case <-ctx.Done():

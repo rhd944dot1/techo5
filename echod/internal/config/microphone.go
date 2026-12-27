@@ -67,6 +67,11 @@ type Microphone struct {
 	// ClapSense is how much it takes to be a double clap: Normal, or Strict for a room where a phone set
 	// down or a knock on a hard desk passes for one (#373).
 	ClapSense ClapSense `json:"clap_sense,omitempty"`
+
+	// DSP takes the microphones from the Echo Dot 5th gen's own DSP, with Amazon's echo canceller and
+	// beamformer, from the next restart on (hardware/mic, dsp_start_cannoli.go). Off unless somebody turns
+	// it on: it loads two kernel modules and a firmware from the unit's Fire OS.
+	DSP bool `json:"dsp,omitempty"`
 }
 
 const (
@@ -155,6 +160,10 @@ func (w MicrophoneWriter) MuteState(muted, byButton bool) error {
 
 func (w MicrophoneWriter) LEDBright(v bool) error {
 	return w.st.Update(func(c *Config) { c.Microphone.LEDBright = v })
+}
+
+func (w MicrophoneWriter) DSP(v bool) error {
+	return w.st.Update(func(c *Config) { c.Microphone.DSP = v })
 }
 
 func (w MicrophoneWriter) Gain(db int) error {

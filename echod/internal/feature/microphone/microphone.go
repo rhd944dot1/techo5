@@ -244,7 +244,7 @@ func (m *Microphone) Name() string { return "microphone settings" }
 func (m *Microphone) Entities() []esphome.Entity {
 	return append([]esphome.Entity{m.aspSelected, m.aspActive, m.mixing, m.gain, m.leveling, m.cancel, m.engine, m.denoise, m.ends, m.preroll,
 		m.pause, m.sensitivity},
-		buildEntities()...)
+		append(dspEntities(), buildEntities()...)...)
 }
 
 // setEngine applies a canceller choice and reports what the source settled on, which is the
@@ -260,6 +260,7 @@ func setEngine(e config.CancelEngine) config.CancelEngine {
 // it when it opens the device, which is the only moment it can be set.
 func (m *Microphone) Restore(c config.Config) {
 	source := mic.Get()
+	restoreDSP()
 	m.aspSelected.Set(source.SetASP(c.Microphone.ASP).Label())
 	component.Restore(m.mixing, c.Microphone.Mixing, source.SetMixing)
 

@@ -55,6 +55,9 @@ func cannoliAKM() bool {
 // setBoardGain sets the converter's gain per microphone (athenaGain on the TLV320ADC5140, akmGain on
 // the AK5704), on the card the converter is linked to, the speaker's (captureDevice gives Card).
 func setBoardGain(m *alsa.Mixer, db int) bool {
+	if boardGainHeld() {
+		return true // the DSP is tuned to Fire OS's own gain
+	}
 	if athenaRunning() == &cannoliAKMKernel {
 		akmGain(m, db)
 		return true

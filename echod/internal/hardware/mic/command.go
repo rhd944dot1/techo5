@@ -100,8 +100,8 @@ func (s *Source) commandFrame(raw []byte, mics [][]int16, cut bool) []int16 {
 }
 
 // publishCommand makes and hands on the second stream's frame, once main has been. own is whether main
-// came from this device's beam: anything else (another mix, an external front end) is what a turn hears
-// as well. Held with mu.
+// came from this device's beam: anything else (another mix, an external front end, a finisher's channel) is
+// what a turn hears as well. Held with mu.
 func (s *Source) publishCommand(raw []byte, mics [][]int16, cut bool, main []int16, own bool) {
 	c := s.command
 	frame := main

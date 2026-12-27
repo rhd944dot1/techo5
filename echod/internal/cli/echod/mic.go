@@ -2,6 +2,7 @@ package echod
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"time"
@@ -43,6 +44,9 @@ func newMicCmd() *cobra.Command {
 			}
 			if !direct {
 				return boardMic(cmd, secs, rawPath)
+			}
+			if mic.UsingDSP() && card == mic.Card && device == mic.CaptureDevice {
+				return errors.New("the DSP has the microphones: opening this device now can hang the Dot (leave out --direct, or turn Microphone DSP off and restart)")
 			}
 			pcm, err := alsa.Open(card, device, alsa.Config{
 				Channels:   chans,

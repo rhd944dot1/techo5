@@ -1902,6 +1902,11 @@ off, the sensor reads unknown and the direction stays on the device. It is off b
 says where somebody is in the room, like **Presence detection**. A settings file never turns it on,
 and neither does the remote API.
 
+**Microphone DSP** (a switch, off by default, experimental) uses the Dot's own audio DSP with the firmware
+from its Fire OS instead of TECHO5's echo cancellation and mixing, from the next restart on. **Microphone
+DSP status** says whether it runs. Presence detection does not work with it. What it needs and how it goes
+back: [dot5-dsp.md](dot5-dsp.md).
+
 The direction is found all the time while the beam is chosen, since it steers by it. With **Center
 mic** or **All microphones**, it is found only while something needs it: Send wake word direction is
 on, a wake word plays Toward Talker, or a ring effect such as Room Compass is showing. Otherwise

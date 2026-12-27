@@ -475,6 +475,7 @@ func KeepOwn(c *Config, from Config) {
 	// the camera, each this device's to turn on. The camera's login goes with it (its password is also
 	// a secret, kept by KeepSecrets). The remote API's switch too: a restore never opens a door.
 	c.Microphone.ASP = from.Microphone.ASP
+	c.Microphone.DSP = from.Microphone.DSP
 	c.Microphone.Noise = from.Microphone.Noise
 	c.Microphone.Claps = from.Microphone.Claps
 	c.Microphone.ClapSense = from.Microphone.ClapSense
